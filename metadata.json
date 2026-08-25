@@ -1,0 +1,7 @@
+{
+  "name": "Daily Timetable",
+  "description": "Time-oriented daily timetable and routine task reminder app with recurring alarms, completion tracking, and timeline schedule.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
