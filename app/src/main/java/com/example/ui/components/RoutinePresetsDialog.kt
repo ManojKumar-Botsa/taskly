@@ -41,14 +41,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.ui.theme.BentoBackgroundLight
-import com.example.ui.theme.BentoChipBackground
-import com.example.ui.theme.BentoDeepPurple
-import com.example.ui.theme.BentoHighlightLilac
-import com.example.ui.theme.BentoPrimaryContainerLight
-import com.example.ui.theme.BentoSurfaceVariantLight
+import com.example.ui.theme.BentoTheme
+import com.example.ui.theme.NothingMonoBadge
+import com.example.ui.theme.NothingMonoHeader
+import com.example.ui.theme.NothingRed
 
 @Composable
 fun RoutinePresetsDialog(
@@ -60,9 +59,10 @@ fun RoutinePresetsDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = BentoBackgroundLight,
-            tonalElevation = 8.dp,
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, BentoTheme.colors.cardBorder),
+            tonalElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 24.dp)
@@ -81,31 +81,31 @@ fun RoutinePresetsDialog(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = BentoDeepPurple,
-                            modifier = Modifier.size(38.dp)
+                            shape = CircleShape,
+                            color = NothingRed,
+                            modifier = Modifier.size(32.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.AutoAwesome,
                                     contentDescription = null,
-                                    tint = BentoHighlightLilac,
-                                    modifier = Modifier.size(22.dp)
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Timetable Templates",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = BentoDeepPurple
+                                text = "ROUTINE PRESETS",
+                                style = NothingMonoHeader,
+                                fontSize = 17.sp,
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = "Select a full 24h daily schedule",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "// 24H DAILY BLUEPRINTS",
+                                style = NothingMonoBadge,
+                                color = NothingRed
                             )
                         }
                     }
@@ -114,7 +114,7 @@ fun RoutinePresetsDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("presets_close_btn")
                     ) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = BentoDeepPurple)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
 
@@ -122,11 +122,11 @@ fun RoutinePresetsDialog(
 
                 // Template 1: Student Study Timetable
                 PresetCard(
-                    title = "Student Study Timetable",
+                    title = "STUDENT STUDY",
                     description = "8 structured daily blocks: Early morning prep, Core lectures, Lunch, Labs, Fitness, Dinner, Homework & Sleep routine.",
                     icon = Icons.Default.School,
-                    iconTint = Color(0xFF8B5CF6),
-                    tagText = "8 Daily Tasks",
+                    iconTint = NothingRed,
+                    tagText = "[ 8 ENTRIES ]",
                     onClick = { onApplyPreset("STUDENT") },
                     testTag = "preset_student"
                 )
@@ -135,11 +135,11 @@ fun RoutinePresetsDialog(
 
                 // Template 2: Productive Workday
                 PresetCard(
-                    title = "Productive Workday Routine",
+                    title = "PRODUCTIVE WORKDAY",
                     description = "8 time blocks: Morning workout & cardio, Deep focus sprint, Lunch refresh, Team meetings, Wrap-up & Unplug.",
                     icon = Icons.Default.Work,
-                    iconTint = Color(0xFF6366F1),
-                    tagText = "8 Daily Tasks",
+                    iconTint = MaterialTheme.colorScheme.onSurface,
+                    tagText = "[ 8 ENTRIES ]",
                     onClick = { onApplyPreset("WORK") },
                     testTag = "preset_work"
                 )
@@ -148,11 +148,11 @@ fun RoutinePresetsDialog(
 
                 // Template 3: Healthy Habits & Wellness
                 PresetCard(
-                    title = "Wellness & Healthy Habits",
+                    title = "WELLNESS & HABITS",
                     description = "7 holistic habits: Sunrise meditation, Yoga, Nutrient meal, Creative project, Nature walk, Gratitude journal.",
                     icon = Icons.Default.Favorite,
                     iconTint = Color(0xFF10B981),
-                    tagText = "7 Daily Tasks",
+                    tagText = "[ 7 ENTRIES ]",
                     onClick = { onApplyPreset("WELLNESS") },
                     testTag = "preset_wellness"
                 )
@@ -161,11 +161,11 @@ fun RoutinePresetsDialog(
 
                 Button(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoDeepPurple),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = NothingRed),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Keep Current Timetable", color = BentoHighlightLilac, fontWeight = FontWeight.Bold)
+                    Text("KEEP CURRENT TIMETABLE", color = Color.White, style = NothingMonoBadge, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -183,19 +183,19 @@ private fun PresetCard(
     testTag: String
 ) {
     Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = BentoSurfaceVariantLight),
-        border = BorderStroke(1.dp, BentoChipBackground),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = BentoTheme.colors.chipBackground),
+        border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(14.dp))
             .clickable { onClick() }
             .testTag(testTag)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(14.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -207,38 +207,39 @@ private fun PresetCard(
                     modifier = Modifier.weight(1f)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = iconTint.copy(alpha = 0.15f),
-                        modifier = Modifier.size(38.dp)
+                        shape = RoundedCornerShape(8.dp),
+                        color = BentoTheme.colors.chipBackground,
+                        border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle),
+                        modifier = Modifier.size(34.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
                                 tint = iconTint,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = BentoDeepPurple
+                        style = NothingMonoHeader,
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = iconTint.copy(alpha = 0.15f)
+                    shape = RoundedCornerShape(6.dp),
+                    color = BentoTheme.colors.chipBackground,
+                    border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle)
                 ) {
                     Text(
                         text = tagText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
+                        style = NothingMonoBadge,
                         color = iconTint,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
             }
@@ -254,11 +255,12 @@ private fun PresetCard(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Tap to load this routine →",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = iconTint
+                text = "[ LOAD BLUEPRINT → ]",
+                style = NothingMonoBadge,
+                color = NothingRed
             )
         }
     }
 }
+
+

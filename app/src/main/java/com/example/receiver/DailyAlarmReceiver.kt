@@ -88,44 +88,15 @@ class DailyAlarmReceiver : BroadcastReceiver() {
             }
 
             ACTION_TASK_SNOOZE -> {
-                // Cancel notification
+                // Cancel current notification
                 val notificationManager =
                     context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 notificationManager?.cancel(taskId.toInt())
 
-                // Schedule alarm in 10 minutes
-                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
-                val snoozeTime = System.currentTimeMillis() + 10 * 60 * 1000 // 10 minutes
-
-                val snoozeIntent = Intent(context, DailyAlarmReceiver::class.java).apply {
-                    this.action = ACTION_DAILY_TASK_REMINDER
-                    putExtra(EXTRA_TASK_ID, taskId)
-                    putExtra(EXTRA_TASK_TITLE, "⏰ (Snoozed) $taskTitle")
-                    putExtra(EXTRA_TASK_DESCRIPTION, taskDescription)
-                    putExtra(EXTRA_TASK_TIME, taskTime)
-                    putExtra(EXTRA_TASK_CATEGORY, taskCategory)
-                    putExtra(EXTRA_IS_TEST, true) // don't re-loop the base daily trigger
-                }
-
-                val pendingIntent = PendingIntent.getBroadcast(
-                    context,
-                    (taskId + 50000).toInt(),
-                    snoozeIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager?.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        snoozeTime,
-                        pendingIntent
-                    )
-                } else {
-                    alarmManager?.set(
-                        AlarmManager.RTC_WAKEUP,
-                        snoozeTime,
-                        pendingIntent
-                    )
+                // Schedule snooze reminder via WorkManager
+                if (taskId != -1L) {
+                    val scheduler = com.example.reminder.work.WorkManagerReminderScheduler(context)
+                    scheduler.snoozeTask(taskId, snoozeMinutes = 10)
                 }
             }
         }

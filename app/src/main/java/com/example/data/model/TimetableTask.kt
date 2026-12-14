@@ -18,8 +18,22 @@ data class TimetableTask(
     val iconName: String = "alarm", // fitness, book, computer, restaurant, bed, alarm, coffee, checklist, music, water
     val isEnabled: Boolean = true, // Daily alarm active
     val repeatEveryDay: Boolean = true,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val reminderLeadMinutes: Int = 0 // 0 = at task start time, 5, 10, 15, 30 min before
 ) {
+    /**
+     * Formats reminder lead offset, e.g. "At time", "5m before", "10m before"
+     */
+    fun reminderLeadText(): String {
+        return when (reminderLeadMinutes) {
+            0 -> "At start time"
+            5 -> "5 mins before"
+            10 -> "10 mins before"
+            15 -> "15 mins before"
+            30 -> "30 mins before"
+            else -> "${reminderLeadMinutes}m before"
+        }
+    }
     /**
      * Formats 24h hour and minute to readable AM/PM string, e.g. "08:30 AM" or "07:00 PM"
      */

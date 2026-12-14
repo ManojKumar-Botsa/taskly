@@ -40,13 +40,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.data.model.TimetableTask
-import com.example.ui.theme.BentoBackgroundLight
-import com.example.ui.theme.BentoChipBackground
-import com.example.ui.theme.BentoDeepPurple
-import com.example.ui.theme.BentoHighlightLilac
-import com.example.ui.theme.BentoPrimaryContainerLight
-import com.example.ui.theme.BentoSurfaceVariantLight
+import com.example.ui.theme.BentoTheme
+import com.example.ui.theme.NothingMonoBadge
+import com.example.ui.theme.NothingMonoHeader
+import com.example.ui.theme.NothingMonoHero
+import com.example.ui.theme.NothingRed
 
 @Composable
 fun DailyStatsDialog(
@@ -59,14 +61,15 @@ fun DailyStatsDialog(
     val completionRate = if (totalCount > 0) (completedCount.toFloat() / totalCount * 100).toInt() else 0
     val totalHoursScheduled = tasks.sumOf { it.durationMinutes } / 60.0
 
-    androidx.compose.ui.window.Dialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(26.dp),
-            color = BentoBackgroundLight,
-            tonalElevation = 8.dp,
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, BentoTheme.colors.cardBorder),
+            tonalElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth(0.92f)
                 .padding(vertical = 24.dp)
@@ -77,7 +80,7 @@ fun DailyStatsDialog(
                     .padding(22.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                // Header Bento Tile
+                // Header Tile
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -85,31 +88,31 @@ fun DailyStatsDialog(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = BentoDeepPurple,
-                            modifier = Modifier.size(38.dp)
+                            shape = CircleShape,
+                            color = NothingRed,
+                            modifier = Modifier.size(32.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.Insights,
                                     contentDescription = null,
-                                    tint = BentoHighlightLilac,
-                                    modifier = Modifier.size(22.dp)
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
                                 )
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "Timetable Analytics",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = BentoDeepPurple
+                                text = "SYSTEM METRICS",
+                                style = NothingMonoHeader,
+                                fontSize = 17.sp,
+                                color = MaterialTheme.colorScheme.onBackground
                             )
                             Text(
-                                text = "Daily discipline & schedule stats",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = "// TIMETABLE ANALYTICS",
+                                style = NothingMonoBadge,
+                                color = NothingRed
                             )
                         }
                     }
@@ -118,32 +121,32 @@ fun DailyStatsDialog(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("stats_close_btn")
                     ) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = BentoDeepPurple)
+                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Stats Bento Grid
+                // Stats Grid
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatMetricCard(
-                        title = "Today Done",
-                        value = "$completedCount / $totalCount",
-                        subtext = "$completionRate% completed",
+                        title = "TODAY DONE",
+                        value = "$completedCount/$totalCount",
+                        subtext = "$completionRate% COMPLETION",
                         icon = Icons.Default.CheckCircle,
-                        tint = Color(0xFF10B981),
+                        tint = NothingRed,
                         modifier = Modifier.weight(1f)
                     )
 
                     StatMetricCard(
-                        title = "Active Streak",
-                        value = "${maxOf(totalActiveDays, if (completedCount > 0) 1 else 0)} Days",
-                        subtext = "Consistent days",
+                        title = "STREAK",
+                        value = "${maxOf(totalActiveDays, if (completedCount > 0) 1 else 0)} D",
+                        subtext = "ACTIVE DAYS",
                         icon = Icons.Default.EmojiEvents,
-                        tint = Color(0xFFF59E0B),
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -155,20 +158,20 @@ fun DailyStatsDialog(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatMetricCard(
-                        title = "Daily Routine",
-                        value = "${tasks.size} Tasks",
-                        subtext = "${String.format("%.1f", totalHoursScheduled)} hrs planned",
+                        title = "ROUTINE",
+                        value = "${tasks.size} BLOCKS",
+                        subtext = "${String.format("%.1f", totalHoursScheduled)}H PLANNED",
                         icon = Icons.Default.Schedule,
-                        tint = BentoDeepPurple,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
 
                     StatMetricCard(
-                        title = "Active Alarms",
-                        value = "${tasks.count { it.isEnabled }} Alarms",
-                        subtext = "Daily reminders",
+                        title = "ALARMS",
+                        value = "${tasks.count { it.isEnabled }} SET",
+                        subtext = "NOTIFICATIONS",
                         icon = Icons.Default.Alarm,
-                        tint = Color(0xFF8B5CF6),
+                        tint = NothingRed,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -177,10 +180,9 @@ fun DailyStatsDialog(
 
                 // Category Distribution Breakdown
                 Text(
-                    text = "Category Breakdown",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = BentoDeepPurple
+                    text = "CATEGORY BREAKDOWN",
+                    style = NothingMonoBadge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -188,20 +190,20 @@ fun DailyStatsDialog(
                 val categories = tasks.groupBy { it.category }
                 if (categories.isEmpty()) {
                     Text(
-                        text = "No tasks added yet.",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "NO ROUTINE DATA RECORDED.",
+                        style = NothingMonoBadge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
                     categories.forEach { (category, list) ->
-                        val catColor = getCategoryColor(category)
                         val totalCategoryMins = list.sumOf { it.durationMinutes }
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = BentoSurfaceVariantLight,
+                            shape = RoundedCornerShape(8.dp),
+                            color = BentoTheme.colors.chipBackground,
+                            border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 4.dp)
+                                .padding(vertical = 3.dp)
                         ) {
                             Row(
                                 modifier = Modifier
@@ -213,21 +215,20 @@ fun DailyStatsDialog(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Box(
                                         modifier = Modifier
-                                            .size(10.dp)
-                                            .background(catColor, CircleShape)
+                                            .size(6.dp)
+                                            .background(NothingRed, CircleShape)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = category,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = BentoDeepPurple
+                                        text = category.uppercase(),
+                                        style = NothingMonoBadge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 Text(
-                                    text = "${list.size} tasks (${totalCategoryMins}m)",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Medium,
+                                    text = "${list.size} BLOCKS // ${totalCategoryMins}M",
+                                    style = NothingMonoBadge,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -239,11 +240,11 @@ fun DailyStatsDialog(
 
                 Button(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BentoDeepPurple),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = NothingRed),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Close", color = BentoHighlightLilac, fontWeight = FontWeight.Bold)
+                    Text("DISMISS", color = Color.White, style = NothingMonoBadge, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -260,9 +261,9 @@ private fun StatMetricCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = BentoSurfaceVariantLight),
-        border = BorderStroke(1.dp, BentoChipBackground),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = BentoTheme.colors.chipBackground),
+        border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
         modifier = modifier
     ) {
         Column(
@@ -275,15 +276,14 @@ private fun StatMetricCard(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Medium,
+                    style = NothingMonoBadge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = tint,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
             }
 
@@ -291,16 +291,18 @@ private fun StatMetricCard(
 
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = BentoDeepPurple
+                style = NothingMonoHero,
+                fontSize = 20.sp,
+                color = MaterialTheme.colorScheme.onBackground
             )
 
             Text(
                 text = subtext,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = NothingMonoBadge,
+                color = NothingRed
             )
         }
     }
 }
+
+

@@ -1,6 +1,13 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,26 +36,30 @@ import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.TimetableTask
-import com.example.ui.theme.BentoChipBackground
-import com.example.ui.theme.BentoDeepPurple
-import com.example.ui.theme.BentoHighlightLilac
-import com.example.ui.theme.BentoPrimaryContainerLight
-import com.example.ui.theme.BentoSurfaceVariantLight
+import com.example.ui.theme.BentoTheme
+import com.example.ui.theme.NothingMonoBadge
+import com.example.ui.theme.NothingMonoHeader
+import com.example.ui.theme.NothingMonoHero
+import com.example.ui.theme.NothingMonoTime
+import com.example.ui.theme.NothingRed
 import java.util.Locale
 
 @Composable
@@ -80,13 +92,34 @@ fun TimeTimelineHeader(
 
     val remainingCount = (totalCount - completedCount).coerceAtLeast(0)
 
+    // Pulsing radar animation for live active task / Nothing Red Glyph
+    val infiniteTransition = rememberInfiniteTransition(label = "pulseTransition")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.35f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseScale"
+    )
+    val pulseAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.9f,
+        targetValue = 0.25f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulseAlpha"
+    )
+
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // --- Top Bar: Branding & Live Clock Badge ---
+        // --- Top Bar: Nothing Header & Live Glyph Clock ---
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -94,35 +127,38 @@ fun TimeTimelineHeader(
         ) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Today,
-                        contentDescription = null,
-                        tint = BentoDeepPurple,
-                        modifier = Modifier.size(16.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(NothingRed)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = todayFormattedDate,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = "// DAILY SCHEDULE",
+                        style = NothingMonoBadge,
+                        color = BentoTheme.colors.redAccent,
+                        letterSpacing = 1.5.sp
                     )
                 }
 
                 Text(
-                    text = "Daily Timetable",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "TASKLY",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = FontFamily.Monospace,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    letterSpacing = 0.5.sp
                 )
             }
 
-            // Live Time Badge - Bento Style Pill
+            // Live Time Badge - Nothing OS Pill with Red Dot Blinker
             Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = BentoPrimaryContainerLight,
-                border = BorderStroke(1.dp, BentoDeepPurple.copy(alpha = 0.15f)),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable { onToggle24Hour() }
                     .testTag("clock_badge")
             ) {
@@ -130,212 +166,256 @@ fun TimeTimelineHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Schedule,
-                        contentDescription = null,
-                        tint = BentoDeepPurple,
-                        modifier = Modifier.size(16.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .scale(pulseScale)
+                            .clip(CircleShape)
+                            .background(NothingRed.copy(alpha = pulseAlpha))
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(7.dp))
                     Text(
                         text = displayCurrentTime,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = NothingMonoTime,
                         fontWeight = FontWeight.Bold,
-                        color = BentoDeepPurple
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
         }
 
-        // --- BENTO GRID BLOCK 1: Main Highlight Bento Card (Lilac #D0BCFF, Rounded 28dp) ---
+        // --- NOTHING OS WIDGET 1: Hero Active Task Matrix Widget ---
         Card(
-            shape = RoundedCornerShape(28.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
-                containerColor = if (currentActiveTask != null) BentoHighlightLilac else BentoPrimaryContainerLight
+                containerColor = MaterialTheme.colorScheme.surfaceVariant
             ),
-            modifier = Modifier.fillMaxWidth()
+            border = BorderStroke(
+                1.dp,
+                if (currentActiveTask != null) NothingRed.copy(alpha = 0.6f) else BentoTheme.colors.cardBorder
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp)
-            ) {
-                // Bento Card Top Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+            Box(modifier = Modifier.fillMaxWidth()) {
+                // Subtle Nothing Dot Matrix Canvas in background
+                Canvas(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(24.dp))
                 ) {
-                    // Pill Badge
-                    Surface(
-                        shape = CircleShape,
-                        color = BentoDeepPurple
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        ) {
-                            if (currentActiveTask != null) {
-                                Icon(
-                                    imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                            }
-                            Text(
-                                text = if (currentActiveTask != null) "ACTIVE NOW" else if (nextUpcomingTask != null) "NEXT UP" else "SCHEDULE READY",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                letterSpacing = 0.8.sp
+                    val dotColor = if (currentActiveTask != null) NothingRed.copy(alpha = 0.05f) else Color.Gray.copy(alpha = 0.06f)
+                    val spacing = 18f
+                    val radius = 1.2f
+                    var x = 12f
+                    while (x < size.width) {
+                        var y = 12f
+                        while (y < size.height) {
+                            drawCircle(
+                                color = dotColor,
+                                radius = radius,
+                                center = Offset(x, y)
                             )
+                            y += spacing
                         }
-                    }
-
-                    // Notification/Bell Icon
-                    Surface(
-                        shape = CircleShape,
-                        color = BentoDeepPurple.copy(alpha = 0.12f),
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.NotificationsActive,
-                                contentDescription = null,
-                                tint = BentoDeepPurple,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
+                        x += spacing
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
-
-                val bannerTask = currentActiveTask ?: nextUpcomingTask
-                if (bannerTask != null) {
-                    Text(
-                        text = bannerTask.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = BentoDeepPurple,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(18.dp)
+                ) {
+                    // Widget Top Header
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // Status Badge Pill
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = BentoDeepPurple.copy(alpha = 0.1f)
+                            color = if (currentActiveTask != null) NothingRed.copy(alpha = 0.15f) else BentoTheme.colors.chipBackground,
+                            border = BorderStroke(
+                                1.dp,
+                                if (currentActiveTask != null) NothingRed.copy(alpha = 0.4f) else BentoTheme.colors.borderSubtle
+                            )
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.AccessTime,
-                                    contentDescription = null,
-                                    tint = BentoDeepPurple,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
+                                if (currentActiveTask != null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .scale(pulseScale)
+                                            .clip(CircleShape)
+                                            .background(NothingRed)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                }
                                 Text(
-                                    text = "${bannerTask.formattedTime(is24Hour)} – ${bannerTask.formattedEndTime(is24Hour)}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = BentoDeepPurple
+                                    text = if (currentActiveTask != null) "● ACTIVE NOW" else if (nextUpcomingTask != null) "UPCOMING" else "STANDBY",
+                                    style = NothingMonoBadge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (currentActiveTask != null) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
 
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = BentoDeepPurple.copy(alpha = 0.1f)
+                        // Date indicator
+                        Text(
+                            text = todayFormattedDate.uppercase(),
+                            style = NothingMonoBadge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    val bannerTask = currentActiveTask ?: nextUpcomingTask
+                    if (bannerTask != null) {
+                        Text(
+                            text = bannerTask.title,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = bannerTask.category,
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = BentoDeepPurple,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = BentoTheme.colors.chipBackground,
+                                border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle)
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.AccessTime,
+                                        contentDescription = null,
+                                        tint = if (currentActiveTask != null) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = "${bannerTask.formattedTime(is24Hour)} – ${bannerTask.formattedEndTime(is24Hour)}",
+                                        style = NothingMonoTime,
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = BentoTheme.colors.chipBackground,
+                                border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle)
+                            ) {
+                                Text(
+                                    text = "[ ${bannerTask.category.uppercase()} ]",
+                                    style = NothingMonoBadge,
+                                    color = if (currentActiveTask != null) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = if (totalCount == 0) "No tasks scheduled yet" else "All routines completed today",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = if (totalCount == 0) "Apply a preset or tap '+' to create your timetable." else "Daily target achieved.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Nothing OS Segmented Progress Bar
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "STATUS // $completedCount OF $totalCount COMPLETED",
+                            style = NothingMonoBadge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = "${(completionPercentage * 100).toInt()}%",
+                            style = NothingMonoTime,
+                            fontWeight = FontWeight.Bold,
+                            color = if (completionPercentage >= 1.0f) Color(0xFF10B981) else if (currentActiveTask != null) NothingRed else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Segmented Blocks for Nothing OS Look (10 segments)
+                    val totalSegments = 10
+                    val filledSegments = (completionPercentage * totalSegments).toInt().coerceIn(0, totalSegments)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        for (i in 0 until totalSegments) {
+                            val isFilled = i < filledSegments
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(
+                                        when {
+                                            isFilled && currentActiveTask != null -> NothingRed
+                                            isFilled -> MaterialTheme.colorScheme.onSurface
+                                            else -> BentoTheme.colors.borderSubtle
+                                        }
+                                    )
                             )
                         }
                     }
-                } else {
-                    Text(
-                        text = if (totalCount == 0) "No tasks scheduled yet" else "All tasks complete today 🎉",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = BentoDeepPurple
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = if (totalCount == 0) "Add tasks or pick a preset routine to get started" else "Timetable resets daily automatically",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = BentoDeepPurple.copy(alpha = 0.8f)
-                    )
                 }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                // Progress Bar inside Bento Hero
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Daily Progress ($completedCount/$totalCount)",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = BentoDeepPurple.copy(alpha = 0.9f)
-                    )
-                    Text(
-                        text = "${(completionPercentage * 100).toInt()}%",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = BentoDeepPurple
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                LinearProgressIndicator(
-                    progress = { completionPercentage },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    color = BentoDeepPurple,
-                    trackColor = BentoDeepPurple.copy(alpha = 0.2f),
-                )
             }
         }
 
-        // --- BENTO GRID BLOCK 2 & 3: Two Column Bento Row ---
+        // --- NOTHING OS WIDGET 2 & 3: Secondary Modules ---
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // Left Bento Card: Next Up or Quick Overview
+            // Left Card: Next in Queue
             Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = BentoSurfaceVariantLight),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
                 modifier = Modifier
                     .weight(1f)
-                    .height(115.dp)
+                    .height(108.dp)
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
+                        .fillMaxSize()
+                        .padding(12.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(
@@ -343,33 +423,29 @@ fun TimeTimelineHeader(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = BentoChipBackground,
-                            modifier = Modifier.size(30.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Schedule,
-                                    contentDescription = null,
-                                    tint = BentoDeepPurple,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-
                         Text(
-                            text = if (minutesUntilNextTask != null) "in ${minutesUntilNextTask}m" else "NEXT",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 10.sp
+                            text = "// NEXT",
+                            style = NothingMonoBadge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = BentoTheme.colors.chipBackground,
+                            border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle)
+                        ) {
+                            Text(
+                                text = if (minutesUntilNextTask != null) "+${minutesUntilNextTask}m" else "--",
+                                style = NothingMonoBadge,
+                                color = if (minutesUntilNextTask != null) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                            )
+                        }
                     }
 
                     Column {
                         Text(
-                            text = nextUpcomingTask?.title ?: if (totalCount == 0) "No queue" else "All Done",
+                            text = nextUpcomingTask?.title ?: if (totalCount == 0) "Queue empty" else "All done",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -378,9 +454,8 @@ fun TimeTimelineHeader(
                         )
                         Text(
                             text = nextUpcomingTask?.let { "${it.formattedTime(is24Hour)} • ${it.category}" } ?: "Free time",
-                            style = MaterialTheme.typography.bodySmall,
+                            style = NothingMonoBadge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -388,115 +463,105 @@ fun TimeTimelineHeader(
                 }
             }
 
-            // Right Bento Column: Stack of two mini Bento Cards
+            // Right Column: Done & Remaining Pill Widgets
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(115.dp),
+                    .height(108.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Mini Bento Card 1: Completed status
+                // Done Widget
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = BentoPrimaryContainerLight,
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = BentoDeepPurple,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Done",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = BentoDeepPurple
-                            )
-                        }
+                        Text(
+                            text = "DONE",
+                            style = NothingMonoBadge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                         Text(
                             text = "$completedCount / $totalCount",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = BentoDeepPurple
+                            style = NothingMonoTime,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF10B981)
                         )
                     }
                 }
 
-                // Mini Bento Card 2: Deep Purple Remaining pill
+                // Remaining Widget
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = BentoDeepPurple,
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (remainingCount > 0) MaterialTheme.colorScheme.surfaceVariant else BentoTheme.colors.chipBackground,
+                    border = BorderStroke(1.dp, if (remainingCount > 0) NothingRed.copy(alpha = 0.35f) else BentoTheme.colors.borderSubtle),
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (remainingCount == 0 && totalCount > 0) "ALL DONE" else "$remainingCount REMAINING",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = BentoHighlightLilac,
-                            letterSpacing = 0.5.sp,
-                            fontSize = 11.sp
+                            text = "PENDING",
+                            style = NothingMonoBadge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Icon(
-                            imageVector = Icons.Default.DoneAll,
-                            contentDescription = null,
-                            tint = BentoHighlightLilac,
-                            modifier = Modifier.size(16.dp)
+                        Text(
+                            text = "$remainingCount REMAINING",
+                            style = NothingMonoBadge,
+                            fontWeight = FontWeight.Bold,
+                            color = if (remainingCount > 0) NothingRed else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
 
-        // --- BENTO GRID BLOCK 4: Action Tiles (Routine Templates & Stats) ---
+        // --- NOTHING OS ACTION MODULES: Presets & Analytics ---
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = BentoSurfaceVariantLight,
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { onOpenPresets() }
                     .testTag("btn_routine_presets")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.AutoAwesome,
                         contentDescription = null,
-                        tint = BentoDeepPurple,
-                        modifier = Modifier.size(18.dp)
+                        tint = NothingRed,
+                        modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Templates",
-                        style = MaterialTheme.typography.labelLarge,
+                        text = "// PRESETS",
+                        style = NothingMonoBadge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -504,29 +569,30 @@ fun TimeTimelineHeader(
             }
 
             Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = BentoSurfaceVariantLight,
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { onOpenStats() }
                     .testTag("btn_daily_stats")
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Insights,
                         contentDescription = null,
-                        tint = BentoDeepPurple,
-                        modifier = Modifier.size(18.dp)
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(16.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Analytics",
-                        style = MaterialTheme.typography.labelLarge,
+                        text = "// INSIGHTS",
+                        style = NothingMonoBadge,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -535,4 +601,6 @@ fun TimeTimelineHeader(
         }
     }
 }
+
+
 

@@ -1,12 +1,17 @@
 package com.example.ui.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.AppDatabase
+import com.example.data.model.Habit
+import com.example.data.model.HabitDailyCompletion
 import com.example.data.model.TimetableTask
 import com.example.data.repository.TimetableRepository
 import com.example.reminder.DailyReminderManager
+import com.example.ui.components.DayMatrixInfo
+import com.example.ui.theme.AppThemeMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +24,12 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+enum class ActiveTab {
+    TIMETABLE,
+    HABITS,
+    STATS
+}
+
 enum class TimetableFilter {
     ALL,
     PENDING,
@@ -29,9 +40,18 @@ enum class TimetableFilter {
 }
 
 data class TimetableUiState(
+    val activeTab: ActiveTab = ActiveTab.TIMETABLE,
     val tasks: List<TimetableTask> = emptyList(),
     val filteredTasks: List<TimetableTask> = emptyList(),
     val todayCompletions: Set<Long> = emptySet(),
+    val habits: List<Habit> = emptyList(),
+    val habitCompletions: Map<Long, Set<String>> = emptyMap(),
+    val todayHabitsDoneCount: Int = 0,
+    val totalHabitsCount: Int = 0,
+    val habitStreaks: Map<Long, Int> = emptyMap(),
+    val rolling7Days: List<DayMatrixInfo> = emptyList(),
+    val isAddHabitDialogOpen: Boolean = false,
+    val habitToEdit: Habit? = null,
     val currentHour: Int = 0,
     val currentMinute: Int = 0,
     val todayDateString: String = "",
@@ -46,15 +66,18 @@ data class TimetableUiState(
     val completionPercentage: Float = 0f,
     val totalActiveDays: Int = 0,
     val is24HourFormat: Boolean = false,
+    val themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     val isAddEditSheetOpen: Boolean = false,
     val taskToEdit: TimetableTask? = null,
     val isPresetsDialogOpen: Boolean = false,
     val isStatsDialogOpen: Boolean = false,
+    val scheduledRemindersCount: Int = 0,
     val message: String? = null
 )
 
 class TimetableViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val prefs = application.getSharedPreferences("dayflow_prefs", Context.MODE_PRIVATE)
     private val repository: TimetableRepository
     private val reminderManager: DailyReminderManager
 
@@ -62,17 +85,27 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
     private val _activeFilter = MutableStateFlow(TimetableFilter.ALL)
     private val _searchQuery = MutableStateFlow("")
     private val _is24HourFormat = MutableStateFlow(false)
+    private val _themeMode = MutableStateFlow(
+        try {
+            AppThemeMode.valueOf(prefs.getString("theme_mode", AppThemeMode.SYSTEM.name) ?: AppThemeMode.SYSTEM.name)
+        } catch (e: Exception) {
+            AppThemeMode.SYSTEM
+        }
+    )
+    private val _activeTab = MutableStateFlow(ActiveTab.TIMETABLE)
     private val _isAddEditSheetOpen = MutableStateFlow(false)
     private val _taskToEdit = MutableStateFlow<TimetableTask?>(null)
     private val _isPresetsDialogOpen = MutableStateFlow(false)
     private val _isStatsDialogOpen = MutableStateFlow(false)
+    private val _isAddHabitDialogOpen = MutableStateFlow(false)
+    private val _habitToEdit = MutableStateFlow<Habit?>(null)
     private val _userMessage = MutableStateFlow<String?>(null)
 
     val uiState: StateFlow<TimetableUiState>
 
     init {
         val db = AppDatabase.getDatabase(application)
-        repository = TimetableRepository(db.timetableTaskDao(), db.taskCompletionDao())
+        repository = TimetableRepository(db.timetableTaskDao(), db.taskCompletionDao(), db.habitDao())
         reminderManager = DailyReminderManager(application)
 
         val todayDateString = getTodayDateString()
@@ -81,6 +114,8 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
         val tasksFlow = repository.allTasks
         val completionsFlow = repository.getCompletionsForToday(todayDateString)
         val activeDaysFlow = repository.totalActiveDays
+        val habitsFlow = repository.allHabits
+        val habitCompletionsFlow = repository.allHabitCompletions
 
         uiState = combine(
             tasksFlow,
@@ -90,11 +125,17 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
             _activeFilter,
             _searchQuery,
             _is24HourFormat,
+            _themeMode,
             _isAddEditSheetOpen,
             _taskToEdit,
             _isPresetsDialogOpen,
             _isStatsDialogOpen,
-            _userMessage
+            _userMessage,
+            habitsFlow,
+            habitCompletionsFlow,
+            _activeTab,
+            _isAddHabitDialogOpen,
+            _habitToEdit
         ) { args: Array<Any?> ->
             @Suppress("UNCHECKED_CAST")
             val tasks = args[0] as? List<TimetableTask> ?: emptyList()
@@ -105,16 +146,53 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
             val filter = args[4] as? TimetableFilter ?: TimetableFilter.ALL
             val query = args[5] as? String ?: ""
             val is24Hr = args[6] as? Boolean ?: false
-            val isAddOpen = args[7] as? Boolean ?: false
-            val editTask = args[8] as? TimetableTask
-            val isPresetsOpen = args[9] as? Boolean ?: false
-            val isStatsOpen = args[10] as? Boolean ?: false
-            val msg = args[11] as? String
+            val theme = args[7] as? AppThemeMode ?: AppThemeMode.SYSTEM
+            val isAddOpen = args[8] as? Boolean ?: false
+            val editTask = args[9] as? TimetableTask
+            val isPresetsOpen = args[10] as? Boolean ?: false
+            val isStatsOpen = args[11] as? Boolean ?: false
+            val msg = args[12] as? String
+            @Suppress("UNCHECKED_CAST")
+            val habitsList = (args[13] as? List<Habit>) ?: emptyList()
+            @Suppress("UNCHECKED_CAST")
+            val habitCompletionsList = (args[14] as? List<HabitDailyCompletion>) ?: emptyList()
+            val currentTab = args[15] as? ActiveTab ?: ActiveTab.TIMETABLE
+            val isAddHabitOpen = args[16] as? Boolean ?: false
+            val editHabit = args[17] as? Habit
 
             val completedTaskIds = completions.filter { it.isDone }.map { it.taskId }.toSet()
             val currentHour = calendar.get(Calendar.HOUR_OF_DAY)
             val currentMinute = calendar.get(Calendar.MINUTE)
             val currentTotalMinutes = currentHour * 60 + currentMinute
+
+            // Calculate rolling 7 days
+            val sdfDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+            val sdfDay = SimpleDateFormat("EEE", Locale.getDefault())
+            val rollingDays = (6 downTo 0).map { offset ->
+                val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -offset) }
+                DayMatrixInfo(
+                    dateString = sdfDate.format(cal.time),
+                    shortLabel = sdfDay.format(cal.time).take(1).uppercase(),
+                    dayOfMonth = cal.get(Calendar.DAY_OF_MONTH),
+                    isToday = offset == 0
+                )
+            }
+
+            // Map habit completions: habitId -> Set of dateStrings
+            val habitCompletionsMap = mutableMapOf<Long, MutableSet<String>>()
+            for (hc in habitCompletionsList) {
+                if (hc.isDone) {
+                    habitCompletionsMap.getOrPut(hc.habitId) { mutableSetOf() }.add(hc.dateString)
+                }
+            }
+
+            // Calculate habit streaks
+            val habitStreaksMap = mutableMapOf<Long, Int>()
+            for (h in habitsList) {
+                val dates = habitCompletionsMap[h.id] ?: emptySet()
+                habitStreaksMap[h.id] = calculateStreak(dates, todayDateString)
+            }
+            val todayHabitsDone = habitsList.count { (habitCompletionsMap[it.id] ?: emptySet()).contains(todayDateString) }
 
             // Determine currently active task and next upcoming task
             var activeTask: TimetableTask? = null
@@ -169,9 +247,18 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
             val formattedDate = dateFormat.format(calendar.time)
 
             TimetableUiState(
+                activeTab = currentTab,
                 tasks = tasks,
                 filteredTasks = filtered,
                 todayCompletions = completedTaskIds,
+                habits = habitsList,
+                habitCompletions = habitCompletionsMap,
+                todayHabitsDoneCount = todayHabitsDone,
+                totalHabitsCount = habitsList.size,
+                habitStreaks = habitStreaksMap,
+                rolling7Days = rollingDays,
+                isAddHabitDialogOpen = isAddHabitOpen,
+                habitToEdit = editHabit,
                 currentHour = currentHour,
                 currentMinute = currentMinute,
                 todayDateString = todayDateString,
@@ -186,10 +273,12 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
                 completionPercentage = completionPct,
                 totalActiveDays = totalDays,
                 is24HourFormat = is24Hr,
+                themeMode = theme,
                 isAddEditSheetOpen = isAddOpen,
                 taskToEdit = editTask,
                 isPresetsDialogOpen = isPresetsOpen,
                 isStatsDialogOpen = isStatsOpen,
+                scheduledRemindersCount = tasks.count { it.isEnabled },
                 message = msg
             )
         }.stateIn(
@@ -197,7 +286,8 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = TimetableUiState(
                 todayDateString = todayDateString,
-                todayFormattedDate = SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date())
+                todayFormattedDate = SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()),
+                themeMode = _themeMode.value
             )
         )
 
@@ -205,6 +295,7 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             reminderManager.rescheduleAllEnabledTasks()
             checkAndPopulateDefaultIfEmpty()
+            repository.checkAndSeedDefaultHabits()
         }
 
         // Live clock ticker every 15 seconds
@@ -320,7 +411,8 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
         category: String,
         colorHex: Long,
         iconName: String,
-        isEnabled: Boolean
+        isEnabled: Boolean,
+        reminderLeadMinutes: Int = 0
     ) {
         if (title.isBlank()) {
             _userMessage.value = "Task title cannot be empty"
@@ -338,7 +430,8 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
                 category = category,
                 colorHex = colorHex,
                 iconName = iconName,
-                isEnabled = isEnabled
+                isEnabled = isEnabled,
+                reminderLeadMinutes = reminderLeadMinutes
             )
 
             if (id == 0L) {
@@ -347,7 +440,8 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
                 if (savedTask.isEnabled) {
                     reminderManager.scheduleTaskReminder(savedTask)
                 }
-                _userMessage.value = "Daily reminder set for '${savedTask.title}' at ${savedTask.formattedTime()}"
+                val leadMsg = if (reminderLeadMinutes > 0) " (${savedTask.reminderLeadText()})" else ""
+                _userMessage.value = "WorkManager reminder scheduled for '${savedTask.title}' at ${savedTask.formattedTime()}$leadMsg"
             } else {
                 repository.updateTask(task)
                 if (task.isEnabled) {
@@ -355,10 +449,18 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
                 } else {
                     reminderManager.cancelTaskReminder(task.id)
                 }
-                _userMessage.value = "Updated '${task.title}' (${task.formattedTime()})"
+                val leadMsg = if (reminderLeadMinutes > 0) " (${task.reminderLeadText()})" else ""
+                _userMessage.value = "Updated WorkManager reminder for '${task.title}' (${task.formattedTime()})$leadMsg"
             }
 
             closeAddEditSheet()
+        }
+    }
+
+    fun rescheduleAllWorkReminders() {
+        viewModelScope.launch {
+            reminderManager.rescheduleAllEnabledTasks()
+            _userMessage.value = "⚡ Refreshed all timetable reminders via WorkManager"
         }
     }
 
@@ -391,9 +493,16 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun resetAllTodayCompletions() {
+        viewModelScope.launch {
+            repository.clearCompletionsForDate(getTodayDateString())
+            _userMessage.value = "Reset today's routine progress"
+        }
+    }
+
     fun testReminder(task: TimetableTask) {
         reminderManager.triggerTestReminder(task)
-        _userMessage.value = "🔔 Test reminder will ring in 3 seconds!"
+        _userMessage.value = "🔔 Test reminder enqueued in WorkManager (triggers in 2s)"
     }
 
     fun applyPresetRoutine(routineType: String) {
@@ -486,7 +595,125 @@ class TimetableViewModel(application: Application) : AndroidViewModel(applicatio
         _is24HourFormat.value = !_is24HourFormat.value
     }
 
+    fun setThemeMode(mode: AppThemeMode) {
+        _themeMode.value = mode
+        prefs.edit().putString("theme_mode", mode.name).apply()
+        _userMessage.value = when (mode) {
+            AppThemeMode.SYSTEM -> "Theme: Follow System"
+            AppThemeMode.LIGHT -> "Light Mode enabled"
+            AppThemeMode.DARK -> "Dark Mode enabled"
+        }
+    }
+
+    fun toggleThemeMode() {
+        val nextMode = when (_themeMode.value) {
+            AppThemeMode.LIGHT -> AppThemeMode.DARK
+            AppThemeMode.DARK -> AppThemeMode.SYSTEM
+            AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
+        }
+        setThemeMode(nextMode)
+    }
+
     fun clearMessage() {
         _userMessage.value = null
+    }
+
+    // --- Habit Tracker Methods ---
+
+    fun setActiveTab(tab: ActiveTab) {
+        _activeTab.value = tab
+    }
+
+    fun openAddHabitDialog() {
+        _habitToEdit.value = null
+        _isAddHabitDialogOpen.value = true
+    }
+
+    fun openEditHabitDialog(habit: Habit) {
+        _habitToEdit.value = habit
+        _isAddHabitDialogOpen.value = true
+    }
+
+    fun closeAddHabitDialog() {
+        _isAddHabitDialogOpen.value = false
+        _habitToEdit.value = null
+    }
+
+    fun toggleHabitCompletion(habitId: Long, dateString: String) {
+        viewModelScope.launch {
+            repository.toggleHabitCompletion(habitId, dateString)
+        }
+    }
+
+    fun saveHabit(
+        id: Long,
+        title: String,
+        description: String,
+        category: String,
+        iconName: String,
+        targetDaysPerWeek: Int
+    ) {
+        viewModelScope.launch {
+            if (id == 0L) {
+                val newHabit = Habit(
+                    title = title,
+                    description = description,
+                    category = category,
+                    iconName = iconName,
+                    targetDaysPerWeek = targetDaysPerWeek
+                )
+                repository.insertHabit(newHabit)
+                _userMessage.value = "Habit created: $title"
+            } else {
+                val updatedHabit = Habit(
+                    id = id,
+                    title = title,
+                    description = description,
+                    category = category,
+                    iconName = iconName,
+                    targetDaysPerWeek = targetDaysPerWeek
+                )
+                repository.updateHabit(updatedHabit)
+                _userMessage.value = "Habit updated: $title"
+            }
+            closeAddHabitDialog()
+        }
+    }
+
+    fun deleteHabit(habit: Habit) {
+        viewModelScope.launch {
+            repository.deleteHabit(habit)
+            _userMessage.value = "Habit deleted: ${habit.title}"
+        }
+    }
+
+    private fun calculateStreak(completedDates: Set<String>, todayDateString: String): Int {
+        var streak = 0
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val cal = Calendar.getInstance()
+
+        // Check if today is marked done
+        if (completedDates.contains(todayDateString)) {
+            streak++
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+        } else {
+            // Check if yesterday was marked done
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+            val yesterday = sdf.format(cal.time)
+            if (!completedDates.contains(yesterday)) {
+                return 0
+            }
+        }
+
+        while (true) {
+            val dateStr = sdf.format(cal.time)
+            if (completedDates.contains(dateStr)) {
+                streak++
+                cal.add(Calendar.DAY_OF_YEAR, -1)
+            } else {
+                break
+            }
+        }
+        return streak
     }
 }

@@ -27,6 +27,9 @@ interface TaskCompletionDao {
     @Query("DELETE FROM task_completions WHERE taskId = :taskId")
     suspend fun deleteAllForTask(taskId: Long)
 
+    @Query("DELETE FROM task_completions WHERE dateString = :dateString")
+    suspend fun deleteCompletionsForDate(dateString: String)
+
     @Query("SELECT COUNT(DISTINCT dateString) FROM task_completions WHERE isDone = 1")
     fun getTotalActiveDays(): Flow<Int>
 }

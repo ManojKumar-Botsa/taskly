@@ -1,6 +1,6 @@
 {
-  "name": "Daily Timetable",
-  "description": "Time-oriented daily timetable and routine task reminder app with recurring alarms, completion tracking, and timeline schedule.",
+  "name": "Taskly",
+  "description": "Time-oriented daily timetable and routine task reminder app with recurring alarms, completion tracking, timeline schedule, habit tracker matrix, and floating liquid glass dock.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

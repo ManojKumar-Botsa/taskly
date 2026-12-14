@@ -1,57 +1,122 @@
 package com.example.ui.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Bento Grid Purple & Lavender Theme Palette
-val BentoBackgroundLight = Color(0xFFFEF7FF)
-val BentoOnBackgroundLight = Color(0xFF1D1B20)
-val BentoSurfaceLight = Color(0xFFFFFFFF)
-val BentoOnSurfaceLight = Color(0xFF1D1B20)
-val BentoSurfaceVariantLight = Color(0xFFF3EDF7)
-val BentoOnSurfaceVariantLight = Color(0xFF49454F)
+// --- Iconic Nothing OS Palette ---
 
-val BentoPrimaryLight = Color(0xFF6750A4)
+// Nothing Signature Red & Accents
+val NothingRed = Color(0xFFD71921)
+val NothingRedBright = Color(0xFFFF2A3B)
+val NothingRedSubtle = Color(0x33D71921)
+val NothingRedGlow = Color(0x66D71921)
+
+// --- Nothing OS Light Theme ---
+val NothingBgLight = Color(0xFFF2F2F2)
+val NothingSurfaceLight = Color(0xFFFFFFFF)
+val NothingSurfaceAltLight = Color(0xFFE8E8E8)
+val NothingSurfaceSubtleLight = Color(0xFFECECEC)
+val NothingBorderLight = Color(0xFFD6D6D6)
+val NothingBorderSubtleLight = Color(0xFFE2E2E2)
+val NothingTextPrimaryLight = Color(0xFF111111)
+val NothingTextSecondaryLight = Color(0xFF6E6E73)
+val NothingTextTertiaryLight = Color(0xFF9E9E9E)
+
+// --- Nothing OS Dark Theme (Pure Obsidian & Matte Industrial) ---
+val NothingBgDark = Color(0xFF000000)
+val NothingSurfaceDark = Color(0xFF111111)
+val NothingSurfaceAltDark = Color(0xFF1A1A1A)
+val NothingSurfaceSubtleDark = Color(0xFF161616)
+val NothingBorderDark = Color(0xFF2C2C2C)
+val NothingBorderSubtleDark = Color(0xFF222222)
+val NothingTextPrimaryDark = Color(0xFFFFFFFF)
+val NothingTextSecondaryDark = Color(0xFFA1A1AA)
+val NothingTextTertiaryDark = Color(0xFF71717A)
+
+// Backward compatibility / semantic tokens mapped to Nothing OS
+val BentoBackgroundLight = NothingBgLight
+val BentoOnBackgroundLight = NothingTextPrimaryLight
+val BentoSurfaceLight = NothingSurfaceLight
+val BentoOnSurfaceLight = NothingTextPrimaryLight
+val BentoSurfaceVariantLight = NothingSurfaceAltLight
+val BentoOnSurfaceVariantLight = NothingTextSecondaryLight
+
+val BentoPrimaryLight = NothingTextPrimaryLight
 val BentoOnPrimaryLight = Color(0xFFFFFFFF)
-val BentoPrimaryContainerLight = Color(0xFFEADDFF)
-val BentoOnPrimaryContainerLight = Color(0xFF21005D)
+val BentoPrimaryContainerLight = NothingSurfaceAltLight
+val BentoOnPrimaryContainerLight = NothingTextPrimaryLight
 
-val BentoHighlightLilac = Color(0xFFD0BCFF)
-val BentoDeepPurple = Color(0xFF21005D)
-val BentoChipBackground = Color(0xFFE8DEF8)
-val BentoBorderLight = Color(0xFFCAC4D0)
-val BentoBorderSubtle = Color(0xFFE6E0E9)
+val BentoHighlightLilacLight = NothingSurfaceAltLight
+val BentoDeepPurpleLight = NothingTextPrimaryLight
+val BentoChipBackgroundLight = Color(0xFFE5E5E5)
+val BentoBorderLight = NothingBorderLight
+val BentoBorderSubtleLight = NothingBorderSubtleLight
 
-val BentoSecondaryLight = Color(0xFF625B71)
+val BentoSecondaryLight = NothingTextSecondaryLight
 val BentoOnSecondaryLight = Color(0xFFFFFFFF)
-val BentoSecondaryContainerLight = Color(0xFFE8DEF8)
-val BentoOnSecondaryContainerLight = Color(0xFF1D192B)
+val BentoSecondaryContainerLight = NothingSurfaceSubtleLight
+val BentoOnSecondaryContainerLight = NothingTextPrimaryLight
 
-val BentoTertiaryLight = Color(0xFF7D5260)
+val BentoTertiaryLight = NothingRed
 val BentoOnTertiaryLight = Color(0xFFFFFFFF)
-val BentoTertiaryContainerLight = Color(0xFFFFD8E4)
-val BentoOnTertiaryContainerLight = Color(0xFF31111D)
+val BentoTertiaryContainerLight = NothingRedSubtle
+val BentoOnTertiaryContainerLight = NothingRed
 
-// Dark Theme Variants
-val BentoBackgroundDark = Color(0xFF141218)
-val BentoOnBackgroundDark = Color(0xFFE6E0E9)
-val BentoSurfaceDark = Color(0xFF211F26)
-val BentoOnSurfaceDark = Color(0xFFE6E0E9)
-val BentoSurfaceVariantDark = Color(0xFF49454F)
-val BentoOnSurfaceVariantDark = Color(0xFFCAC4D0)
+// Dark Theme tokens
+val BentoBackgroundDark = NothingBgDark
+val BentoOnBackgroundDark = NothingTextPrimaryDark
+val BentoSurfaceDark = NothingSurfaceDark
+val BentoOnSurfaceDark = NothingTextPrimaryDark
+val BentoSurfaceVariantDark = NothingSurfaceAltDark
+val BentoOnSurfaceVariantDark = NothingTextSecondaryDark
 
-val BentoPrimaryDark = Color(0xFFD0BCFF)
-val BentoOnPrimaryDark = Color(0xFF381E72)
-val BentoPrimaryContainerDark = Color(0xFF4F378B)
-val BentoOnPrimaryContainerDark = Color(0xFFEADDFF)
+val BentoPrimaryDark = Color(0xFFFFFFFF)
+val BentoOnPrimaryDark = Color(0xFF000000)
+val BentoPrimaryContainerDark = NothingSurfaceAltDark
+val BentoOnPrimaryContainerDark = Color(0xFFFFFFFF)
 
-// Category Colors tuned for Bento Grid
-val CategoryWork = Color(0xFF6750A4)
-val CategoryStudy = Color(0xFF7F52FF)
-val CategoryFitness = Color(0xFF00897B)
-val CategoryMeal = Color(0xFFE65100)
-val CategoryRoutine = Color(0xFF1E88E5)
-val CategoryRest = Color(0xFFD81B60)
-val CategoryPersonal = Color(0xFF00ACC1)
-val CategoryFocus = Color(0xFF6750A4)
+val BentoHighlightLilacDark = NothingSurfaceAltDark
+val BentoDeepPurpleDark = Color(0xFFFFFFFF)
+val BentoChipBackgroundDark = Color(0xFF1E1E1E)
+val BentoBorderDark = NothingBorderDark
+val BentoBorderSubtleDark = NothingBorderSubtleDark
+
+val BentoSecondaryDark = NothingTextSecondaryDark
+val BentoOnSecondaryDark = Color(0xFF000000)
+val BentoSecondaryContainerDark = NothingSurfaceSubtleDark
+val BentoOnSecondaryContainerDark = Color(0xFFFFFFFF)
+
+val BentoTertiaryDark = NothingRedBright
+val BentoOnTertiaryDark = Color(0xFFFFFFFF)
+val BentoTertiaryContainerDark = NothingRedSubtle
+val BentoOnTertiaryContainerDark = NothingRedBright
+
+// Category Colors in Nothing OS (Monochrome + Red Accent approach)
+val CategoryWork = Color(0xFFD71921)     // Nothing Red
+val CategoryStudy = Color(0xFFFFFFFF)    // Nothing White / Sharp Grey
+val CategoryFitness = Color(0xFFE11D48)  // Crimson
+val CategoryMeal = Color(0xFFA1A1AA)     // Tech Grey
+val CategoryRoutine = Color(0xFFE4E4E7)  // Silver
+val CategoryRest = Color(0xFF71717A)     // Dark Silver
+val CategoryPersonal = Color(0xFFD71921) // Red
+val CategoryHealth = Color(0xFFFFFFFF)   // White
+
+// Nothing OS Gradients
+val BentoHeroGradientLight = Brush.linearGradient(
+    listOf(Color(0xFF1A1A1A), Color(0xFF111111))
+)
+val BentoHeroGradientDark = Brush.linearGradient(
+    listOf(Color(0xFF141414), Color(0xFF0A0A0A))
+)
+
+val BentoCardActiveGradientLight = Brush.linearGradient(
+    listOf(Color(0xFFFFFFFF), Color(0xFFF5F5F5))
+)
+val BentoCardActiveGradientDark = Brush.linearGradient(
+    listOf(Color(0xFF171717), Color(0xFF121212))
+)
+
+
+
 
 

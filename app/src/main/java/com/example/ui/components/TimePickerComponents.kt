@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,11 +49,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.BentoChipBackground
-import com.example.ui.theme.BentoDeepPurple
-import com.example.ui.theme.BentoHighlightLilac
-import com.example.ui.theme.BentoPrimaryContainerLight
-import com.example.ui.theme.BentoSurfaceVariantLight
+import com.example.ui.theme.BentoTheme
+import com.example.ui.theme.NothingMonoBadge
+import com.example.ui.theme.NothingMonoHeader
+import com.example.ui.theme.NothingMonoHero
+import com.example.ui.theme.NothingMonoTime
+import com.example.ui.theme.NothingRed
 import java.util.Locale
 
 @Composable
@@ -71,19 +73,19 @@ fun TimePickerControl(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = BentoSurfaceVariantLight
+            containerColor = BentoTheme.colors.chipBackground
         ),
-        shape = RoundedCornerShape(20.dp)
+        border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
+        shape = RoundedCornerShape(16.dp)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Daily Scheduled Time",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = BentoDeepPurple
+                text = "SCHEDULED START TIME",
+                style = NothingMonoBadge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -120,9 +122,9 @@ fun TimePickerControl(
 
                 Text(
                     text = ":",
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = BentoDeepPurple,
+                    style = NothingMonoHero,
+                    fontSize = 32.sp,
+                    color = NothingRed,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
 
@@ -197,9 +199,10 @@ private fun TimeDigitBlock(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = BentoDeepPurple,
-            modifier = Modifier.size(width = 68.dp, height = 64.dp)
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, BentoTheme.colors.borderSubtle),
+            modifier = Modifier.size(width = 68.dp, height = 60.dp)
         ) {
             Column(
                 modifier = Modifier.padding(4.dp),
@@ -208,9 +211,9 @@ private fun TimeDigitBlock(
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = BentoHighlightLilac,
+                    style = NothingMonoHero,
+                    fontSize = 28.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag(tag)
                 )
             }
@@ -222,28 +225,30 @@ private fun TimeDigitBlock(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = BentoPrimaryContainerLight,
+                shape = RoundedCornerShape(6.dp),
+                color = BentoTheme.colors.chipBackground,
+                border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle),
                 modifier = Modifier
                     .size(32.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(6.dp))
                     .clickable { onDecrement() }
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text("-", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = BentoDeepPurple)
+                    Text("-", style = NothingMonoBadge, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 
             Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = BentoPrimaryContainerLight,
+                shape = RoundedCornerShape(6.dp),
+                color = BentoTheme.colors.chipBackground,
+                border = BorderStroke(0.5.dp, BentoTheme.colors.borderSubtle),
                 modifier = Modifier
                     .size(32.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(6.dp))
                     .clickable { onIncrement() }
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text("+", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = BentoDeepPurple)
+                    Text("+", style = NothingMonoBadge, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
@@ -257,20 +262,21 @@ private fun AmPmButton(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = if (isSelected) BentoDeepPurple else BentoPrimaryContainerLight,
+        shape = RoundedCornerShape(8.dp),
+        color = if (isSelected) NothingRed else BentoTheme.colors.chipBackground,
+        border = BorderStroke(1.dp, if (isSelected) NothingRed else BentoTheme.colors.borderSubtle),
         modifier = Modifier
-            .size(width = 54.dp, height = 32.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .size(width = 52.dp, height = 30.dp)
+            .clip(RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .testTag("ampm_${text.lowercase()}")
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = if (isSelected) BentoHighlightLilac else BentoDeepPurple
+                style = NothingMonoBadge,
+                fontWeight = FontWeight.Bold,
+                color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
             )
         }
     }
@@ -285,18 +291,19 @@ private fun QuickTimeChip(
     onSelect: (Int, Int) -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = if (isCurrent) BentoDeepPurple else BentoChipBackground,
+        shape = RoundedCornerShape(6.dp),
+        color = if (isCurrent) NothingRed else BentoTheme.colors.chipBackground,
+        border = BorderStroke(0.5.dp, if (isCurrent) NothingRed else BentoTheme.colors.borderSubtle),
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(6.dp))
             .clickable { onSelect(hour, min) }
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium,
-            color = if (isCurrent) BentoHighlightLilac else BentoDeepPurple,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+            style = NothingMonoTime,
+            fontSize = 11.sp,
+            color = if (isCurrent) Color.White else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp)
         )
     }
 }
@@ -312,10 +319,9 @@ fun DurationSelector(
 
     Column(modifier = modifier) {
         Text(
-            text = "Duration",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = BentoDeepPurple
+            text = "DURATION",
+            style = NothingMonoBadge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -326,28 +332,29 @@ fun DurationSelector(
         ) {
             durationOptions.forEach { mins ->
                 val label = when {
-                    mins < 60 -> "${mins}m"
-                    mins == 60 -> "1h"
-                    mins == 90 -> "1.5h"
-                    mins == 120 -> "2h"
-                    mins == 180 -> "3h"
-                    else -> "${mins / 60}h"
+                    mins < 60 -> "${mins}M"
+                    mins == 60 -> "1H"
+                    mins == 90 -> "1.5H"
+                    mins == 120 -> "2H"
+                    mins == 180 -> "3H"
+                    else -> "${mins / 60}H"
                 }
                 val isSelected = selectedDuration == mins
 
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) BentoDeepPurple else BentoSurfaceVariantLight,
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isSelected) NothingRed else BentoTheme.colors.chipBackground,
+                    border = BorderStroke(1.dp, if (isSelected) NothingRed else BentoTheme.colors.borderSubtle),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onDurationChange(mins) }
                 ) {
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = NothingMonoBadge,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) BentoHighlightLilac else BentoDeepPurple,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                     )
                 }
             }
@@ -366,10 +373,9 @@ fun CategorySelector(
 
     Column(modifier = modifier) {
         Text(
-            text = "Category",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = BentoDeepPurple
+            text = "CATEGORY",
+            style = NothingMonoBadge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -380,26 +386,24 @@ fun CategorySelector(
         ) {
             categories.forEach { cat ->
                 val isSelected = selectedCategory.equals(cat, ignoreCase = true)
-                val catColor = getCategoryColor(cat)
 
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (isSelected) catColor else catColor.copy(alpha = 0.15f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isSelected) MaterialTheme.colorScheme.onSurface else BentoTheme.colors.chipBackground,
+                    border = BorderStroke(
+                        1.dp,
+                        if (isSelected) MaterialTheme.colorScheme.onSurface else BentoTheme.colors.borderSubtle
+                    ),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onCategoryChange(cat) }
-                        .border(
-                            1.dp,
-                            if (isSelected) catColor else catColor.copy(alpha = 0.3f),
-                            RoundedCornerShape(14.dp)
-                        )
                 ) {
                     Text(
-                        text = cat,
-                        style = MaterialTheme.typography.labelMedium,
+                        text = "// ${cat.uppercase()}",
+                        style = NothingMonoBadge,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) Color.White else catColor,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        color = if (isSelected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                 }
             }
@@ -429,10 +433,9 @@ fun IconPickerRow(
 
     Column(modifier = modifier) {
         Text(
-            text = "Task Icon",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = BentoDeepPurple
+            text = "ICON GLYPH",
+            style = NothingMonoBadge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -443,19 +446,20 @@ fun IconPickerRow(
             icons.forEach { (name, iconVec) ->
                 val isSelected = selectedIcon == name
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) BentoDeepPurple else BentoSurfaceVariantLight,
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (isSelected) NothingRed else BentoTheme.colors.chipBackground,
+                    border = BorderStroke(1.dp, if (isSelected) NothingRed else BentoTheme.colors.borderSubtle),
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onIconSelect(name) }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = iconVec,
                             contentDescription = name,
-                            tint = if (isSelected) BentoHighlightLilac else BentoDeepPurple,
-                            modifier = Modifier.size(20.dp)
+                            tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -483,15 +487,17 @@ fun getIconVector(name: String): ImageVector {
 
 fun getCategoryColor(category: String): Color {
     return when (category.lowercase()) {
-        "work" -> Color(0xFF6366F1) // Indigo
-        "study" -> Color(0xFF8B5CF6) // Purple
-        "fitness" -> Color(0xFF10B981) // Emerald
-        "meal" -> Color(0xFFF59E0B) // Amber
-        "routine" -> Color(0xFF3B82F6) // Blue
-        "health" -> Color(0xFF0D9488) // Teal
-        "rest" -> Color(0xFFEC4899) // Rose
-        "personal" -> Color(0xFF06B6D4) // Cyan
+        "work" -> Color(0xFF6366F1)
+        "study" -> Color(0xFF8B5CF6)
+        "fitness" -> Color(0xFF10B981)
+        "meal" -> Color(0xFFF59E0B)
+        "routine" -> Color(0xFF3B82F6)
+        "health" -> Color(0xFF0D9488)
+        "rest" -> Color(0xFFEC4899)
+        "personal" -> Color(0xFF06B6D4)
         else -> Color(0xFF6366F1)
     }
 }
+
+
 
